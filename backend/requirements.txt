@@ -1,0 +1,7 @@
+pyMuPDF
+fastapi[all]
+sentence-transformers
+pillow
+doctr
+easyocr
+spacy

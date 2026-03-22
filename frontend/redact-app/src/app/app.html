@@ -1,0 +1,10 @@
+<h2>AI Document Redactor</h2>
+
+<input type="file" (change) = "onFileSelect($event)">
+<br><br>
+
+<input type="text" [(ngModel)]="prompt" placeholder="What to redact (name,company...)">
+
+<br><br>
+
+<button (click)="upload()">Upload & Redact</button>
