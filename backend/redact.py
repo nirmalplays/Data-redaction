@@ -6,6 +6,20 @@ import numpy as np
 from PIL import Image, ImageDraw
 import pandas as pd
 from sentence_transformers import SentenceTransformer, util
+from fastapi import FastAPI, UploadFile, File, Form
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+import shutil
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+    allow_credentials=True
+)
 
 # ===== OCR =====
 USE_DOCTR = False
@@ -312,8 +326,19 @@ def process(input_path, prompt):
     all_images[0].save(FINAL_PDF, save_all=True, append_images=all_images[1:])
     print("\nFINAL REDACTED PDF:", FINAL_PDF)
 
+@app.post("/redact")
+async def redact(file: UploadFile = File(...), prompt: str = Form(...)):
+    
+    input_path = "temp.pdf" ## temporary pdf creation
+    
+    with open(input_path, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+        
+    process(input_path=input_path, prompt=prompt)
+    
+    return FileResponse("best_redactor_out/final_redacted.pdf", media_type="application/pdf", filename="redacted.pdf")
 
-# ===== RUN =====
-if __name__ == "__main__":
-    prompt = input("What do you want to redact? (e.g., name, signature, company)\n> ")
-    process(INPUT_PATH, prompt)
+# # ===== RUN =====
+# if __name__ == "__main__":
+#     prompt = input("What do you want to redact? (e.g., name, signature, company)\n> ")
+#     process(INPUT_PATH, prompt)
